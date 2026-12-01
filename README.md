@@ -256,15 +256,12 @@ The `Dockerfile` bakes the database, schema index and SQL cache into the image, 
 1. Get a free Groq API key at [console.groq.com](https://console.groq.com) → **API Keys**.
 2. On [huggingface.co](https://huggingface.co) → **New Space** → SDK **Docker** → **Blank** → hardware **CPU basic** (free).
 3. In the Space → **Settings** → **Variables and secrets**, add the secret `GROQ_API_KEY`. Optionally add the variable `GROQ_MODEL` (default `openai/gpt-oss-20b`).
-4. Mirror this repo into the Space. Create a Hugging Face token with **write** access (huggingface.co → Settings → Access Tokens), then run this from the repo root:
+4. Deploy with one command (it downloads a clean copy of GitHub `main` and makes the Space an exact copy of it). See [DEPLOY.md](DEPLOY.md) for details:
    ```bash
-   pip install -U huggingface_hub
-   hf auth login                      # paste the write token
-   hf upload <user>/<space> . . --repo-type space \
-       --exclude ".git/*" --delete "*" \
-       --commit-message "Sync from GitHub"
+   python -m pip install -U huggingface_hub
+   python deploy_to_hf.py          # first run asks for a Hugging Face WRITE token
+   python deploy_to_hf.py --check  # confirm the Space matches GitHub
    ```
-   `--delete "*"` removes files on the Space that aren't in the repo, so the Space matches GitHub exactly. Avoid dragging single files into the web UI, because stale copies get left behind. Re-run the command after every change.
 5. Wait for the build (about 5–8 minutes the first time), then open `https://<user>-<space>.hf.space`. API docs are at `/docs` and the health check is at `/api/v1/health`.
 
 > Free Spaces sleep after about 48 hours without traffic. The first visit afterwards wakes the Space and takes a minute or two.
